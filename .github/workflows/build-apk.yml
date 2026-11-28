@@ -1,4 +1,5 @@
 
+
 name: Build Storytime Adventures APK
 
 on:
@@ -23,10 +24,17 @@ jobs:
       - name: Set up Android SDK
         uses: android-actions/setup-android@v3
 
-      - name: Build APK
+      - name: Install Android SDK components
         run: |
-          chmod +x ./gradlew
-          ./gradlew assembleDebug
+          sdkmanager "platforms;android-35" "build-tools;35.0.0"
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.9'
+
+      - name: Build APK
+        run: gradle assembleDebug
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
