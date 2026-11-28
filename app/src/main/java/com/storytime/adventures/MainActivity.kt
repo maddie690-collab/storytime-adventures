@@ -13,6 +13,7 @@ import android.graphics.Typeface
 import android.graphics.drawable.GradientDrawable
 import android.view.View
 import android.view.ViewGroup
+import android.view.Gravity
 import android.widget.*
 import java.util.Locale
 import kotlin.random.Random
