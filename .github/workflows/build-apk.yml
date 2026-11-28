@@ -15,7 +15,7 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Set up Java 17
+      - name: Set up Java
         uses: actions/setup-java@v4
         with:
           distribution: temurin
@@ -25,22 +25,45 @@ jobs:
         uses: android-actions/setup-android@v4
         with:
           accept-android-sdk-licenses: true
-          log-accepted-android-sdk-licenses: false
-          packages: platform-tools
 
-      - name: Install Android SDK components
+      - name: Install Android SDK
         run: |
           sdkmanager "platforms;android-35" "build-tools;35.0.0"
+
+      - name: Validate Android Manifest
+        run: |
+          python3 - <<'PY'
+          import xml.etree.ElementTree as ET
+
+          path = "app/src/main/AndroidManifest.xml"
+
+          print("Checking:", path)
+
+          try:
+              tree = ET.parse(path)
+              print("XML IS VALID!")
+              print("Root element:", tree.getroot().tag)
+          except ET.ParseError as e:
+              print("XML ERROR:", e)
+              raise
+
+          with open(path, "rb") as f:
+              data = f.read()
+
+          print("File size:", len(data), "bytes")
+          print("First 20 bytes:", repr(data[:20]))
+          PY
 
       - name: Set up Gradle
         uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '8.9'
 
-      - name: Build Android APK
-        run: gradle assembleDebug
+      - name: Build APK
+        run: gradle assembleDebug --stacktrace --info
 
       - name: Upload APK
+        if: success()
         uses: actions/upload-artifact@v4
         with:
           name: Storytime-Adventures
